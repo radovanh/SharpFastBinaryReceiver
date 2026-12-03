@@ -32,7 +32,7 @@ set "SX_REST=%SX_REST% %1"
 shift
 goto args
 :run
-powershell -NoProfile -ExecutionPolicy Bypass -File "%SX_DIR%..\release\bin2sxb.ps1" "%SX_BIN%" %SX_ADDR% %SX_EXEC% -o "%SX_OUT%"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%SX_DIR%bin2sxb.ps1" "%SX_BIN%" %SX_ADDR% %SX_EXEC% -o "%SX_OUT%"
 if errorlevel 1 exit /b 1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%SX_DIR%sxsend.ps1" %SX_PORT% "%SX_OUT%" %SX_REST%
 exit /b %errorlevel%
