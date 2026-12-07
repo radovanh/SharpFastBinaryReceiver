@@ -18,7 +18,7 @@ the timing should hold, but please report what you find.
 | `sxbin_template.asm` | Receiver source (one template for both models) |
 | `sxbin_1360.asm`, `sxbin_1350.asm` | The template filled in for one model (generated) |
 | `make_sxbin.py`, `sxlib.py` | Generate the above (needs node and `sc61860-asm.js` from SharpPocketLib's `.knowledgebase/Sharp/SC61860/tools`; set `SC61860_ASM` if it is not a sibling checkout) |
-| `samples/hello_1360.sxb` | Test file: prints `HELLO POCKET PC`, load and start address `E030` (PC-1360). Source and `.bin` beside it |
+| `samples/hello_1360.sxb` | Test file: prints `HELLO POCKET PC`, load and start address `E230` (PC-1360 with the receiver at `E030`). Source and `.bin` beside it |
 | `pc-settings/` | Tera Term settings (4800 8N1) |
 | `tests/` | `python tests/test_sxbin.py` - needs the PokeComWin jar and ROMs (see `tests/sxrun.py`) |
 
@@ -35,13 +35,13 @@ The PC tools (`bin2sxb.py`, `sxsend.py`) are those in `../PC-G8xx`.
 
 1. **Reserve machine-code memory.** PC-1360: `POKE &FFD7,lo,hi` then `NEW` in PRO mode (the stub shows the exact
    command and `RESERVE MORE:` if the reservation is too small). PC-1350: `POKE &6F01,lo,hi`, then `NEW`. The
-   receiver goes to the top of the reserved area, your program below it. The stub prints the free range
+   receiver sits at the **bottom** of the reserved area (at BASIC's first address, e.g. `E030`, 512 bytes), your program goes above it, up to the new BASIC start. The stub prints the free range
    (`FREE xxxx-yyyy`) on its waiting screen.
 2. **Get the stub into BASIC** (load `sxrecvb_1360.bas` as text over the serial port, or type it) and `RUN`.
    The first run installs and relocates the receiver (takes a while; it shows `DATA DAMAGED` and the byte sum if a line
    was lost). Later runs find the installed copy by its `SXB1` signature and start at once.
-3. **Make the file:** `python ../PC-G8xx/bin2sxb.py prog.bin E030 --exec E030` (load address in hex; `--exec` makes the
-   receiver offer to run it). The lowest usable address is shown as `FREE` (on the PC-1360 `E030` for a stock machine).
+3. **Make the file:** `python ../PC-G8xx/bin2sxb.py prog.bin E230 --exec E230` (load address in hex; `--exec` makes the
+   receiver offer to run it). The lowest usable address is the start of `FREE` on the waiting screen (receiver start + `&200`, e.g. `E230`); your program must be assembled for the address you send it to.
 4. **Send it** when the waiting screen is shown:
    `python ../PC-G8xx/sxsend.py COM5 prog.sxb --baud 4800 --pause 20`
    Binary, 4800 baud, 8 data bits, no parity, 1 stop bit, no flow control. **The 20 ms pause after the 9 header bytes**

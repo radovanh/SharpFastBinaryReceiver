@@ -40,7 +40,7 @@
 ; that file's header for the full story.
 ; ===========================================================
 
-ORG &E030
+ORG &E230
 
 TEXT_LINE0  EQU &FD80          ; 24x4 text buffer, line 0 (top-left)
 ROM_BANK    EQU &3400          ; main RAM/port: ROM bank select (0-7)
