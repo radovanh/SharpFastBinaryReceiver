@@ -2,7 +2,7 @@
 
 Loads a machine-code program from a PC into a Sharp **PC-1600** over its RS-232C port (`COM1:`)
 as binary, with the `.sxb` header/CRC of the PC-G8xx and PC-E220 kits, but **escaped** (`.sxe`, see below). A small BASIC
-stub installs, starts and reports; a **415-byte machine-code receiver, SXBIN**, sits at
+stub installs, starts and reports; a **422-byte machine-code receiver, SXBIN**, sits at
 `C0C5` (the start of the machine-code area). It checks the header, the target address and a CRC-16.
 
 Status: **tested on a real PC-1600** (stub load, install, `hello_1600.sxe` received and run: `PROG RAN`),

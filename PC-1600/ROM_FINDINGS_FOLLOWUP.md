@@ -8,7 +8,9 @@ ROM addresses are NEW-ROM addresses; the OLD ROM has the same IOCS numbers but i
 
 Priority order: 1 is a probable real defect in `sxbin_1600.asm`, 2 explains/removes the escaping, 3 and 4 are speed and usability.
 
-## 1. A receive error is sticky: `getc_raw` then returns the error flags as data (probable bug)
+## 1. A receive error is sticky: `getc_raw` then returns the error flags as data (probable bug) - **FIXED 2026-12-09**
+
+**Fix applied:** on CF `getc_raw` now calls IOCS 05H (read and clear the flags), sets `sx_serr` and polls again through the idle/timeout step (`sxbin_1600.asm`; image 415 -> 422 bytes, stub regenerated). SharpPocketLib `PC-1600/sxbin/shim.asm` now models the sticky ROM behaviour (CF + NZ + A = flags, no byte taken, until IOCS 05H), so `run_tests.py` cases `cf_ok` / `cf_crc` exercise it. **Not run:** the suite needs Calc-U-1600 on Windows; the fix was assembled only. Real-hardware effect unknown until tested.
 
 Evidence (`COMRDBYTE`, ROM A040H, §4 step 3): `CRCV1` (IOCS 07H) tests the error byte `F150H` **before** it looks at the ring. If any
 bit is set it returns **CY, NZ, A = F150H and consumes no byte**, and `CRCV1` never clears `F150H`. Only IOCS **05H** (read and clear),
