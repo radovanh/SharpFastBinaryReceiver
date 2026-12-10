@@ -4,48 +4,50 @@
 BREAKCHK      = $016F =    367          
 BREAKRESET    = $018A =    394          
 CH_COM1       = $0001 =      1          
-crc_bit       = $C1AE =  49582          sxbin_1600.asm:208
-crc_byte      = $C1A8 =  49576          sxbin_1600.asm:202
-crc_nx        = $C1BC =  49596          sxbin_1600.asm:218
-dloop         = $C17B =  49531          sxbin_1600.asm:180
-gc_got        = $C22E =  49710          sxbin_1600.asm:306
-gc_nc         = $C221 =  49697          sxbin_1600.asm:298
-gc_poll       = $C211 =  49681          sxbin_1600.asm:289
-getc          = $C203 =  49667          sxbin_1600.asm:274
-getc_raw      = $C20F =  49679          sxbin_1600.asm:286
-guard_ok      = $C170 =  49520          sxbin_1600.asm:174
-hdr_lp        = $C124 =  49444          sxbin_1600.asm:137
-idle          = $C231 =  49713          sxbin_1600.asm:315
-idle_brk      = $C256 =  49750          sxbin_1600.asm:337
-idle_ok       = $C253 =  49747          sxbin_1600.asm:333
+crc_bit       = $C1AE =  49582          sxbin_1600.asm:210
+crc_byte      = $C1A8 =  49576          sxbin_1600.asm:204
+crc_nx        = $C1BC =  49596          sxbin_1600.asm:220
+dloop         = $C17B =  49531          sxbin_1600.asm:182
+gc_got        = $C235 =  49717          sxbin_1600.asm:314
+gc_idle       = $C22A =  49706          sxbin_1600.asm:307
+gc_nc         = $C228 =  49704          sxbin_1600.asm:305
+gc_poll       = $C211 =  49681          sxbin_1600.asm:291
+getc          = $C203 =  49667          sxbin_1600.asm:276
+getc_raw      = $C20F =  49679          sxbin_1600.asm:288
+guard_ok      = $C170 =  49520          sxbin_1600.asm:176
+hdr_lp        = $C124 =  49444          sxbin_1600.asm:139
+idle          = $C238 =  49720          sxbin_1600.asm:323
+idle_brk      = $C25D =  49757          sxbin_1600.asm:345
+idle_ok       = $C25A =  49754          sxbin_1600.asm:341
 IDLE_RLD      = $0040 =     64          
-idle_tmo      = $C25D =  49757          sxbin_1600.asm:342
-inrange       = $C1F2 =  49650          sxbin_1600.asm:256
+idle_tmo      = $C264 =  49764          sxbin_1600.asm:350
+inrange       = $C1F2 =  49650          sxbin_1600.asm:258
 IOCS_CCLRRB   = $001C =     28          
+IOCS_CRCOMERR = $0005 =      5          
 IOCS_CRCV1    = $0007 =      7          
 SERIELL       = $01D8 =    472          
 SX_BASE       = $C0C5 =  49349          
-sx_crc        = $C0E7 =  49383          sxbin_1600.asm:99
-sx_end        = $C264 =  49764          sxbin_1600.asm:348
-sx_entry      = $C0D5 =  49365          sxbin_1600.asm:89
-sx_exit       = $C1DF =  49631          sxbin_1600.asm:240
-sx_hdr        = $C0C9 =  49353          sxbin_1600.asm:86
-sx_hi         = $C0DA =  49370          sxbin_1600.asm:91
-sx_hi2        = $C0DE =  49374          sxbin_1600.asm:93
-sx_idle       = $C0E4 =  49380          sxbin_1600.asm:97
-sx_last       = $C0E0 =  49376          sxbin_1600.asm:94
-sx_left       = $C0C7 =  49351          sxbin_1600.asm:85
-sx_lo         = $C0D8 =  49368          sxbin_1600.asm:90
-sx_lo2        = $C0DC =  49372          sxbin_1600.asm:92
-sx_main       = $C0E9 =  49385          sxbin_1600.asm:102
-sx_serr       = $C0D0 =  49360          sxbin_1600.asm:87
-sx_sign       = $C0D1 =  49361          sxbin_1600.asm:88
-sx_sp         = $C0E2 =  49378          sxbin_1600.asm:96
-sx_spare      = $C0C6 =  49350          sxbin_1600.asm:84
-sx_status     = $C0C5 =  49349          sxbin_1600.asm:83
-sx_tmo        = $C0E6 =  49382          sxbin_1600.asm:98
-sync          = $C10F =  49423          sxbin_1600.asm:124
-sync_s        = $C112 =  49426          sxbin_1600.asm:126
+sx_crc        = $C0E7 =  49383          sxbin_1600.asm:101
+sx_end        = $C26B =  49771          sxbin_1600.asm:356
+sx_entry      = $C0D5 =  49365          sxbin_1600.asm:91
+sx_exit       = $C1DF =  49631          sxbin_1600.asm:242
+sx_hdr        = $C0C9 =  49353          sxbin_1600.asm:88
+sx_hi         = $C0DA =  49370          sxbin_1600.asm:93
+sx_hi2        = $C0DE =  49374          sxbin_1600.asm:95
+sx_idle       = $C0E4 =  49380          sxbin_1600.asm:99
+sx_last       = $C0E0 =  49376          sxbin_1600.asm:96
+sx_left       = $C0C7 =  49351          sxbin_1600.asm:87
+sx_lo         = $C0D8 =  49368          sxbin_1600.asm:92
+sx_lo2        = $C0DC =  49372          sxbin_1600.asm:94
+sx_main       = $C0E9 =  49385          sxbin_1600.asm:104
+sx_serr       = $C0D0 =  49360          sxbin_1600.asm:89
+sx_sign       = $C0D1 =  49361          sxbin_1600.asm:90
+sx_sp         = $C0E2 =  49378          sxbin_1600.asm:98
+sx_spare      = $C0C6 =  49350          sxbin_1600.asm:86
+sx_status     = $C0C5 =  49349          sxbin_1600.asm:85
+sx_tmo        = $C0E6 =  49382          sxbin_1600.asm:100
+sync          = $C10F =  49423          sxbin_1600.asm:126
+sync_s        = $C112 =  49426          sxbin_1600.asm:128
 TMO_TICKS     = $00C8 =    200          
 
-; total size 415 bytes, org C0C5h
+; total size 422 bytes, org C0C5h

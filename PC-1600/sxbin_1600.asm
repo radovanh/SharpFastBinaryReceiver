@@ -16,8 +16,9 @@
 ;   bit timing is needed, and the sender may be as fast as 9600 baud and more
 ;   (whatever SETCOM set). Same line settings as BASIC LOAD "COM1:".
 ;   CRCV1 returns ZF=1 when the buffer is empty, CF=1 on a receive error
-;   (TRM 3.6.3). A CF error is only NOTED here (sx_serr); the CRC decides if
-;   the data are good.
+;   (TRM 3.6.3). The ROM's error flags are sticky: while set, CRCV1 returns CF with
+;   A = flags and takes no byte. A CF error is therefore NOTED here (sx_serr), the flags
+;   are cleared with IOCS 05h and the poll goes on; the CRC decides if the data are good.
 ;
 ; THE SXB FORMAT (same layout as the Casio .vxb, marker "SX")
 ;   +0  'S' 'E'        marker ("SX" escaped); anything before it is skipped
@@ -71,6 +72,7 @@ SERIELL   = 0x01d8          ; ROM RS-232C IOCS dispatch, IOCS number in C, chann
 BREAKCHK  = 0x016f          ; CF=1: BREAK key pressed (clears the key buffer)
 BREAKRESET = 0x018a         ; clear the BREAK latch
 IOCS_CRCV1 = 0x07           ; receive one byte, do not wait
+IOCS_CRCOMERR = 0x05        ; read and clear the receive error flags (F150h)
 IOCS_CCLRRB = 0x1c          ; clear the receive buffer and error flags
 CH_COM1   = 0x01
 
@@ -291,12 +293,18 @@ gc_poll:
 	ld D, #CH_COM1
 	call SERIELL            ; A = byte, ZF=1 empty, CF=1 error
 	jr NC, gc_nc
-	push AF
+	; CF = receive error. The ROM keeps its error flags (F150h) until they are read with
+	; IOCS 05h, and while they are set CRCV1 returns CF, NZ and A = the flags WITHOUT taking a
+	; byte from the buffer. So A is not data here: clear the flags, note the error, poll again.
+	ld C, #IOCS_CRCOMERR
+	ld D, #CH_COM1
+	call SERIELL            ; A = flags, cleared in the ROM
 	ld A, #1
 	ld (sx_serr), A
-	pop AF
+	jr gc_idle
 gc_nc:
 	jr NZ, gc_got
+gc_idle:
 	call idle               ; A = 0 go on, else a status code
 	or A
 	jr Z, gc_poll
