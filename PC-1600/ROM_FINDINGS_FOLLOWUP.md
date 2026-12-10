@@ -12,6 +12,7 @@ ROM addresses are NEW-ROM addresses; the OLD ROM has the same IOCS numbers but i
 - 2: CONFIRMED on a real PC-1600K (ROM byte 2) 2026-12-10: without leading FFh both 11h lost, with FFh intact. Receiver now accepts marker SX (plain, no 7D unescape) as well as SE; bin2sxe.py --plain; stub regenerated (444 B). gfxdemo_1600_plain.sxb (all special bytes) also OK on hardware; plain .sxb is now recommended. Open: run_tests.py has no plain case yet.
 - 3: NOT applied: fast ring reader changes the receiver and cannot be tested here; awaiting owner decision.
 - 4: CONFIRMED on a real PC-1600K 2026-12-10: INIT 512 + SETCOM ...,X,N + Tera Term Xon/Xoff + Binary ticked + 0 delay loads the stub (Binary unticked = ERROR 157 at once). README Quick start changed.
+- 3 step (a): 19200 with the IOCS reader tested 2026-12-10: OK only with a ring of 2048+ for the 3747-byte demo (1024 fails, lost byte -> timeout); reader sustains ~0.9-1.4 KB/s. Fast ring reader NOT built: owner decided 9600 is sufficient (2026-12-10); setup and limits for 19200 are recorded in the README.
 - 5, 6: applied to README (Troubleshooting + Hardware probes).
 - Backup of the previous README/this file: `backup_20261210/`.
 

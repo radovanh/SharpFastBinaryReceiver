@@ -204,6 +204,15 @@ escaping, no file expansion). The receiver accepts both markers: `SE` = escaped 
 as binary, delay 0. Tested on a real PC-1600K (`PRINT PEEK #(0,&7FFF)` = 2): `hello_1600` (contains `11h`) lost both
 `11h` bytes without the `FFh` and arrived intact with it. `samples\gfxdemo_1600_plain.sxb` (has `0Ah 0Dh 0Eh 0Fh 11h 13h 1Ah 7Dh`) also works on the PC-1600K, so **plain `.sxb` is now the recommended format**; the `.sxe` remains as a fallback.
 
+### 19200 baud (tested on a real PC-1600K, 2026-12-10)
+
+Works when the receive ring can absorb the part of the file the receiver cannot keep up with. In the stub change line 20
+to `INIT "COM1:",2048:SETCOM "COM1:",19200,8,N,1,N,N` and set the terminal to 19200 (no flow control, Binary, delay 0).
+`gfxdemo_1600_plain.sxb` (3747 bytes): ring 4096 and 2048 OK, **1024 fails** (a byte is lost, the receiver then waits for it:
+`ERR 8 timeout`, `&C0D0` = 1). So the receiver (ROM read + CRC) sustains roughly 900-1400 bytes/s (about 9-14 kbaud, estimated from
+that one file): 9600 is always safe, at 19200 the ring must hold about 60% of the file or more. Not tested at 38400 or with
+larger files; a direct ring reader (findings item 3) would be needed for those.
+
 ### Hardware probes (done in part)
 
 In BASIC, `PEEK &F131, &F134, &F13F, &F14E, &F14F, &F150, &F151, &F152` after the stub's `SETCOM`, after `OPEN`, on the
