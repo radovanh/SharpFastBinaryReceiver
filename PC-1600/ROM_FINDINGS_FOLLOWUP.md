@@ -6,6 +6,15 @@ receive interrupt and `COM:` file driver). Full analysis: `.knowledgebase/Sharp/
 (sections named below refer to it). **Nothing here is tested on hardware or in the emulator yet**; every item says how to test it.
 ROM addresses are NEW-ROM addresses; the OLD ROM has the same IOCS numbers but its COM driver is older (no IOCS 22H/23H).
 
+## Status 2026-12-10
+
+- 1: fixed in code (2026-12-09), tests not run (needs Calc-U-1600).
+- 2: CONFIRMED on a real PC-1600K (ROM byte 2) 2026-12-10: without leading FFh both 11h lost, with FFh intact. Receiver now accepts marker SX (plain, no 7D unescape) as well as SE; bin2sxe.py --plain; stub regenerated (444 B). gfxdemo_1600_plain.sxb (all special bytes) also OK on hardware; plain .sxb is now recommended. Open: run_tests.py has no plain case yet.
+- 3: NOT applied: fast ring reader changes the receiver and cannot be tested here; awaiting owner decision.
+- 4: CONFIRMED on a real PC-1600K 2026-12-10: INIT 512 + SETCOM ...,X,N + Tera Term Xon/Xoff + Binary ticked + 0 delay loads the stub (Binary unticked = ERROR 157 at once). README Quick start changed.
+- 5, 6: applied to README (Troubleshooting + Hardware probes).
+- Backup of the previous README/this file: `backup_20261210/`.
+
 Priority order: 1 is a probable real defect in `sxbin_1600.asm`, 2 explains/removes the escaping, 3 and 4 are speed and usability.
 
 ## 1. A receive error is sticky: `getc_raw` then returns the error flags as data (probable bug) - **FIXED 2026-12-09**

@@ -21,7 +21,8 @@
 ;   are cleared with IOCS 05h and the poll goes on; the CRC decides if the data are good.
 ;
 ; THE SXB FORMAT (same layout as the Casio .vxb, marker "SX")
-;   +0  'S' 'E'        marker ("SX" escaped); anything before it is skipped
+;   +0  'S' 'E' or 'S' 'X'  marker; anything before it is skipped. "SE" = escaped file (.sxe, see below),
+;                      "SX" = plain file (.sxb): send it with a leading FFh, see PLAIN FILES
 ;   +2  load address   low byte first
 ;   +4  length n       low byte first, 1..65535
 ;   +6  exec address   low byte first, 0xFFFF = none
@@ -31,6 +32,10 @@
 ;   ESCAPING (whole file after the marker): 0Ah 0Dh 0Eh 0Fh 11h 13h 1Ah 7Dh are sent as
 ;   7Dh, (byte xor 20h). Header check, length and CRC refer to the UNESCAPED bytes.
 ;   Make such files (.sxe) with bin2sxe.py.
+;   PLAIN FILES ("SX" marker, no escaping): the ROM treats a COM: file as binary (all conversions off, XON 11h
+;   etc. delivered) when the FIRST byte it reads after OPEN is FFh. The sender therefore puts FFh in front of
+;   the marker (bin2sxe.py --plain); the receiver skips it like any junk. Confirmed on a real PC-1600 2026-12-10
+;   (hello_1600 with 11h bytes). Without the leading FFh a plain file loses 11h bytes.
 ;
 ; ADDRESS GUARD
 ;   The whole block must lie in sx_lo .. sx_hi or in sx_lo2 .. sx_hi2 (inclusive). The stub POKEs
@@ -99,6 +104,7 @@ sx_sp:      dw 0
 sx_idle:    dw 0
 sx_tmo:     db 0
 sx_crc:     dw 0
+sx_esc:     db 0                ; 1 = escaped file (marker SE), 0 = plain (marker SX)
 
 ;------------------------------------------------------------------------
 sx_main:
@@ -124,13 +130,23 @@ sx_main:
 
 ;--- find the marker "SX" ----------------------------------------------------
 sync:
-	call getc
+	call getc_raw
 sync_s:
 	cp #'S'
 	jr NZ, sync
-	call getc
+	call getc_raw
 	cp #'E'
+	jr NZ, sync_x
+	ld A, #1                ; "SE": escaped file
+sync_set:
+	ld (sx_esc), A
+	jr sync_done
+sync_x:
+	cp #'X'
 	jr NZ, sync_s           ; "SS..." : the second S may start the marker
+	xor A                   ; "SX": plain file
+	jr sync_set
+sync_done:
 
 ;--- the 7 header bytes into sx_hdr, summing them ------------------------------
 	ld HL, #sx_hdr
@@ -277,6 +293,10 @@ getc:
 	call getc_raw
 	cp #0x7d
 	ret NZ
+	ld A, (sx_esc)
+	or A
+	ld A, #0x7d             ; plain file: 7Dh is data (ld keeps the flags)
+	ret Z
 	call getc_raw
 	xor #0x20
 	ret

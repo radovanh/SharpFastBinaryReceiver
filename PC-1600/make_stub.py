@@ -69,7 +69,7 @@ def make_stub(image: bytes, base: int, sym: dict, top: int | None, open_com: boo
         out.append('141 PRINT HEX$(L);"-";HEX$(T);" free"')
     else:
         out.append('140 CURSOR 0,1:PRINT HEX$(L);"-";HEX$(T);" free"')
-    out.append('150 CURSOR 0,2:PRINT "Send .SXE as binary"')
+    out.append('150 CURSOR 0,2:PRINT "Send .SXB as binary"')
     out.append('160 CURSOR 0,3:PRINT "BREAK=stop";')
     out.append("170 CALL Q+16")
     if open_com:
@@ -119,14 +119,23 @@ def main():
     image = open(a.bin, "rb").read()
     sym = symbols(a.lst)
     text = make_stub(image, int(a.base, 16), sym, int(a.top, 16) if a.top else None)
-    with open(a.out, "w", newline="") as f:
-        f.write(text)
-    print(f"{a.out}: {len(image)} byte image, {len(text)} bytes of BASIC text")
-    # the same text plus the end-of-file byte 1Ah, for LOAD "COM1:" on a real PC-1600
+    print(f"{len(image)} byte image, {len(text)} bytes of BASIC text")
+    # the text plus the end-of-file byte 1Ah, for LOAD "COM1:" on a real PC-1600 (the only stub file kept, 2026-12-10)
     ser = a.out[:-4] + "_serial.bas" if a.out.endswith(".bas") else a.out + "_serial"
     with open(ser, "wb") as f:
         f.write(text.encode("ascii") + b"")
     print(f"{ser}: same + EOF 1Ah (send this one over the serial port)")
+    # short variant for a PC-1600 where SXBIN is already installed: no install code, no DATA lines
+    nod = ser[:-4] + "_nodata.bas"
+    keep = []
+    for line in text.split("\r\n"):
+        num = line.split(" ", 1)[0]
+        if not num.isdigit() or num in ("2", "3", "70", "80", "90", "100") or int(num) >= 9000:
+            continue
+        keep.append('60 CLS:PRINT "SXBIN missing":END' if num == "60" else line)
+    with open(nod, "wb") as f:
+        f.write(("\r\n".join(keep) + "\r\n").encode("ascii") + b"\x1a")
+    print(f"{nod}: no install code (SXBIN must already be resident), + EOF 1Ah")
 
 
 if __name__ == "__main__":
