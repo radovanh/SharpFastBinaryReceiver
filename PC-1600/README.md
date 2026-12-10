@@ -140,7 +140,15 @@ The stub allows `80C5-BFFF` as a second range only when a memory module is the f
 `NEW` reached into internal RAM (the pointer at `F8BEh` is `C000h` or more, which is the case for the LARGE `NEW` of a 32 KB
 module, `n` of `&8000` and more; a 16 KB module was not probed). With a small `NEW` or no module a block at `80C5` is refused (`ERR 3`).
 Checked in Calc-U-1600 (CE-1600M in slot 1, serial IOCS shimmed): `NEW &8200` gives `C200`, `&9800` gives `D800`,
-`&1000` gives `9000`; the whole of `80C5-BFFF` (including the last bytes) is stored and read back. **Real hardware:
+`&1000` gives `9000`; the whole of `80C5-BFFF` (including the last bytes) is stored and read back.
+The pointer is `C000h + n - module size`: `n + 4000h` with a 32 KB module, `n + 8000h` with a 16 KB one (CE-161,
+probed 2026-12-08), so with 16 KB `n` must be at least `&4001` (and `&4265` for the stub to start at all).
+**Fixed 2026-12-08:** a plain `CALL` from BASIC to internal RAM leaves **bank 1** in page 2 when a 32 KB module is
+in slot 1 (port 31h = 16h, also with `CALL #0,&addr`; Calc-U-1600, real ROM). The old receiver stored the
+`80C5-BFFF` block into whatever page 2 held, i.e. bank 1, while a LARGE program runs from bank 0. SXBIN now maps
+bank 0 itself for that range and puts page 2 back on exit (still 415 bytes). **Send the new stub once**: an older
+SXBIN at `C0C5` is replaced automatically (byte sum). With the CE-1601M in slot 2 made a RAM disk (`NEW0`,
+`INIT "S2:","F"`), slot 1 is the first S0 run again and the second range works the same way. **Real hardware:
 not tried** (ADTBL on a real module, `BLOAD`-free `CALL #0,&80C5` after a receive).
 Do not use ROM `PRTASTR` with a string inside bank 0 (it hung in the emulator); SBC programs do not.
 

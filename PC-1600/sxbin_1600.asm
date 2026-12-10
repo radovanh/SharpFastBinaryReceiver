@@ -35,11 +35,14 @@
 ;   The whole block must lie in sx_lo .. sx_hi or in sx_lo2 .. sx_hi2 (inclusive). The stub POKEs
 ;   them before the call. Default sx_hi = 0 = everything is refused (status 3); the second range is
 ;   off by default (sx_lo2 = 1, sx_hi2 = 0: no block can lie in it).
+;   A block in the second range is stored with MODULE BANK 0 in page 2 (8000-BFFF): the receiver maps it
+;   itself (port 31h) and puts page 2 back on exit. (Before 2026-12-08 it stored into whatever bank BASIC's
+;   CALL left there: bank 1 with a 32 KB module in slot 1 -- Calc-U-1600 with the real ROM.)
 ;
 ; BLOCK AT SX_BASE (read/written by the BASIC stub with PEEK/POKE)
 ;   +0   STATUS  out  0 OK, 2 CRC wrong (bytes stored, damaged), 3 address refused
 ;                     (nothing stored), 4 bad header (nothing stored), 6 serial error
-;                     seen and CRC wrong, 7 BREAK, 8 timeout, 9 = never ran
+;                     seen and CRC wrong, 7 BREAK, 8 timeout, 9 = never ran (the stub POKEs 9 first)
 ;   +1   spare
 ;   +2/3 LEFT    out  data bytes not yet received (0 = complete)
 ;   +4.. HDR     out  the 7 header bytes: load, length, exec, check
@@ -101,14 +104,14 @@ sx_main:
 	push BC
 	push DE
 	push HL
+	in A, (0x31)            ; port 31h (page 2 = bits 4-6): put back at the exit
+	push AF
 	ld (sx_sp), SP          ; stack at entry, for the exits
 
 	ld C, #IOCS_CCLRRB      ; drop stale bytes (e.g. the end of the stub transfer)
 	ld D, #CH_COM1
 	call SERIELL
 
-	ld A, #9
-	ld (sx_status), A
 	ld BC, #0               ; BC = data bytes left; 0 until the data phase
 	ld (sx_left), BC
 	ld HL, #IDLE_RLD
@@ -151,8 +154,7 @@ hdr_lp:
 
 ;--- address guard: the block must lie in sx_lo..sx_hi or in sx_lo2..sx_hi2 ------------------
 	ld HL, (sx_hdr)
-	ld DE, (sx_hdr + 2)
-	add HL, DE              ; load + n
+	add HL, DE              ; load + n (DE = n from above)
 	ld A, #3
 	jp C, sx_exit           ; runs past 0xFFFF
 	dec HL                  ; last byte
@@ -164,9 +166,11 @@ hdr_lp:
 	ld DE, (sx_lo2)
 	ld BC, (sx_hi2)
 	call inrange
-	jr NC, guard_ok
 	ld A, #3
-	jp sx_exit              ; outside both ranges
+	jp C, sx_exit           ; outside both ranges
+	in A, (0x31)            ; second range = 80C5-BFFF of module bank 0 (the stub sets it only when slot 1
+	and #0x8f               ; bank 0 is the first S0 run): map bank 0 into page 2. A plain CALL from BASIC
+	out (0x31), A           ; leaves BANK 1 there with a 32 KB module (Calc-U-1600, real ROM, 2026-12-08)
 guard_ok:
 
 ;--- the data ---------------------------------------------------------------------
@@ -223,8 +227,7 @@ crc_nx:
 	jr NZ, crc_byte
 	ld HL, (sx_crc)
 	or A
-	sbc HL, DE
-	ld BC, #0               ; (B was the bit counter)
+	sbc HL, DE              ; (BC = 0 here: C was 0 after the data, B is the spent bit counter)
 	ld A, #0
 	jr Z, sx_exit
 	ld A, (sx_serr)         ; CRC wrong: a receive error explains it
@@ -238,6 +241,8 @@ sx_exit:
 	ld SP, (sx_sp)
 	ld (sx_status), A
 	ld (sx_left), BC
+	pop AF
+	out (0x31), A           ; page 2 as at the entry
 	pop HL
 	pop DE
 	pop BC
@@ -315,7 +320,7 @@ idle:
 	ld A, H
 	or L
 	jr NZ, idle_ok
-	ld HL, #IDLE_RLD
+	ld L, #IDLE_RLD         ; (H = 0 here)
 	ld (sx_idle), HL
 	call BREAKCHK
 	jr C, idle_brk
@@ -339,4 +344,5 @@ idle_tmo:
 	pop HL
 	ret
 
+	ds 3, 0                 ; keeps the image at 415 bytes: programs may start at C264h (as before)
 sx_end:
