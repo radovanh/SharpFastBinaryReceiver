@@ -8,7 +8,7 @@ ROM addresses are NEW-ROM addresses; the OLD ROM has the same IOCS numbers but i
 
 ## Status 2026-12-10
 
-- 1: fixed in code (2026-12-09), tests not run (needs Calc-U-1600).
+- 1: fixed in code (2026-12-09), Calc-U-1600 suite run 2026-12-10: 21/21 pass (cf_ok / cf_crc model the sticky ROM error; new plain* and stub_plain cases cover marker SX).
 - 2: CONFIRMED on a real PC-1600K (ROM byte 2) 2026-12-10: without leading FFh both 11h lost, with FFh intact. Receiver now accepts marker SX (plain, no 7D unescape) as well as SE; bin2sxe.py --plain; stub regenerated (444 B). gfxdemo_1600_plain.sxb (all special bytes) also OK on hardware; plain .sxb is now recommended. Open: run_tests.py has no plain case yet.
 - 3: NOT applied: fast ring reader changes the receiver and cannot be tested here; awaiting owner decision.
 - 4: CONFIRMED on a real PC-1600K 2026-12-10: INIT 512 + SETCOM ...,X,N + Tera Term Xon/Xoff + Binary ticked + 0 delay loads the stub (Binary unticked = ERROR 157 at once). README Quick start changed.

@@ -221,7 +221,7 @@ bytes still go missing: check `&F131` bit 6 (40h) is clear, `&F150`/`&F151` afte
 
 ## Tests
 
-In SharpPocketLib: `PC-1600/sxbin/run_tests.py` (10 runs in Calc-U-1600: good file with junk before
+In SharpPocketLib: `PC-1600/sxbin/run_tests.py` (21 runs in Calc-U-1600, all passing 2026-12-10 with the 444-byte receiver, incl. plain `.sxb` with leading `FFh` and the stub end to end: good file with junk before
 the marker, bad CRC, address below/above range, bad header, truncated, receive-error flag with good and
 bad CRC, and the whole stub end to end). The serial IOCS is shimmed there.
 
