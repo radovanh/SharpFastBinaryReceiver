@@ -5,7 +5,7 @@ raw binary `.sxb` file (the same format as the PC-G8xx, PC-E220 and PC-1600 kits
 The receiver is a 512-byte SC61860 routine, installed and started by a BASIC stub (`sxrecvb_1360.bas`,
 `sxrecvb_1350.bas`). It replaces the BINRS200 / BINRX60 route and uses the one common `.sxb` format.
 
-**Status: tested in the PokeComWin emulator only (headless, real ROM BASIC typed in), NOT on a real PC-1360 / PC-1350.**
+**Status: the receiver works on a real PC-1360 (2026-12-31, 16 KB card, 12,937 bytes, installed with `samples/install_1360_card16.bas`). The big BASIC stubs and the PC-1350 are tested in the PokeComWin emulator only.**
 The emulator's mapping of CPU cycles to serial bits is not real hardware; the bit loop is Y. Akagawa's BINRX
 (1993) unchanged (about 53.4 cycles per bit at 4800 baud), which is known to work on the real machines, so
 the timing should hold, but please report what you find.
@@ -72,9 +72,20 @@ Port B software UART: line inverted (idle 0, start 1); RD pin PC-1360 `&20`, PC-
 `SX`, load address (lo, hi), length (lo, hi), start address (`FFFF` = none), header check byte (bytes 2-8 add to 0 mod
 256), data, CRC-16/XMODEM of the data (high byte first).
 
+## Permanent set-up for a PC-1360 with a 16 KB card
+
+For programs too big to share the card with the 4 KB stub. The receiver stays at `C030`, a 3-line starter at `F960`; programs
+load at `C230` and must end at or below `F95F`.
+
+1. `POKE &FFD7,&30,&E4`, `NEW` in PRO mode, check `PEEK &FFD8` = 228. Load `samples/install_1360_card16.bas` as text
+   (`OPEN "1200,N,8,1,A,L,&1A"`, `LOAD`), then `RUN`: `RECEIVER OK`.
+2. `POKE &FFD7,&60,&F9`, `NEW` in PRO mode, check `PEEK &FFD8` = 249. Load `samples/starter_1360_card16.bas` the same way.
+3. For every program: `RUN`, then send the `.sxb`. The screen stays blank; the CRC of 13 KB takes about 30 seconds after the
+   last byte. The program then starts at `C230`; a number other than 0 is the receiver's status.
+
 ## Not tested on real hardware
 
-- everything (the emulator checks logic and the bit window 52.3-54.7 cycles; the real machines' clock is about 256 kHz);
+- the PC-1350, and the PC-1360 BASIC stub (the emulator checks logic and the bit window 52.3-54.7 cycles; the real machines' clock is about 256 kHz);
 - how long the stub's install takes on a real machine and the BASIC stub on a PC-1350 with a real RAM card;
 - whether the 20 ms pause is needed at all on real hardware; the PC-1350 `BREAK IN 200` behaviour.
 
